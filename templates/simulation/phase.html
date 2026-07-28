@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+{% block title %}NIST IR Room | {{ scenario.title }}{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- Top Header & NIST Lifecycle Stepper -->
+    <div class="glass-panel p-6 rounded-2xl space-y-6 border-l-4 border-cyan-400">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+                <div class="flex items-center gap-3">
+                    <span class="px-2.5 py-0.5 rounded text-[10px] font-bold border {{ scenario.severity|severity_badge }}">
+                        {{ scenario.severity }}
+                    </span>
+                    <span class="text-xs font-mono text-emerald-400 font-bold uppercase">{{ scenario.category }}</span>
+                </div>
+                <h1 class="text-2xl font-extrabold text-white mt-1">{{ scenario.title }}</h1>
+            </div>
+
+            <!-- Score & Actions -->
+            <div class="flex items-center gap-4">
+                <div class="bg-slate-950 px-4 py-2 rounded-xl border border-slate-800 text-center">
+                    <span class="text-[10px] text-slate-400 uppercase font-mono block">Current Score</span>
+                    <span class="text-xl font-extrabold text-cyan-400 font-mono">{{ session.score }} pts</span>
+                </div>
+                <button id="hint-btn" data-session-id="{{ session.id }}" class="bg-amber-950/80 hover:bg-amber-900 border border-amber-500/50 text-amber-300 text-xs px-3.5 py-2.5 rounded-xl font-bold flex items-center gap-2 transition">
+                    <i class="fa-solid fa-lightbulb text-yellow-400"></i> Request Hint (-20 pts)
+                </button>
+            </div>
+        </div>
+
+        <!-- NIST Stepper Progress Bar -->
+        <div class="relative flex items-center justify-between border-t border-slate-800/80 pt-4 overflow-x-auto">
+            {% for phase in nist_phases %}
+            {% set is_active = (phase == current_phase) %}
+            {% set is_past = (nist_phases.index(phase) < nist_phases.index(current_phase)) %}
+            <div class="flex flex-col items-center min-w-[90px] z-10">
+                <div class="w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold font-mono transition border 
+                            {% if is_active %}bg-cyan-500 text-black border-cyan-300 shadow-lg shadow-cyan-500/50 ring-4 ring-cyan-950
+                            {% elif is_past %}bg-emerald-950 text-emerald-300 border-emerald-500
+                            {% else %}bg-slate-900 text-slate-500 border-slate-800{% endif %}">
+                    {% if is_past %}<i class="fa-solid fa-check"></i>{% else %}{{ loop.index }}{% endif %}
+                </div>
+                <span class="text-[11px] font-semibold mt-2 text-center font-mono 
+                             {% if is_active %}text-cyan-400 font-bold{% elif is_past %}text-emerald-400{% else %}text-slate-500{% endif %}">
+                    {{ phase }}
+                </span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Interactive Navigation Tabs -->
+    <div class="flex items-center gap-2 border-b border-slate-800 overflow-x-auto pb-1 text-xs font-semibold">
+        <button id="btn-tab-decision" onclick="switchTab('decision')" class="px-4 py-2.5 rounded-t-xl border-b-2 border-cyan-400 text-cyan-400 bg-cyan-950/40 flex items-center gap-2">
+            <i class="fa-solid fa-gavel"></i> NIST Decision Matrix
+        </button>
+        <button id="btn-tab-logs" onclick="switchTab('logs')" class="px-4 py-2.5 rounded-t-xl text-slate-400 hover:text-white flex items-center gap-2">
+            <i class="fa-solid fa-terminal text-amber-400"></i> SIEM Log Analysis Workbench
+        </button>
+        <button id="btn-tab-evidence" onclick="switchTab('evidence')" class="px-4 py-2.5 rounded-t-xl text-slate-400 hover:text-white flex items-center gap-2">
+            <i class="fa-solid fa-microscope text-purple-400"></i> Forensic Artifact Suite
+        </button>
+        <button id="btn-tab-network" onclick="switchTab('network')" class="px-4 py-2.5 rounded-t-xl text-slate-400 hover:text-white flex items-center gap-2">
+            <i class="fa-solid fa-network-wired text-emerald-400"></i> PCAP Packet Inspector
+        </button>
+    </div>
+
+    <!-- TAB 1: DECISION MATRIX -->
+    <div id="tab-decision" class="glass-panel p-6 rounded-2xl space-y-6">
+        {% if decision %}
+        <div class="space-y-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded bg-slate-900 border border-slate-800 text-xs font-mono text-cyan-400">
+                <i class="fa-solid fa-circle-question"></i> PHASE EVALUATION QUESTION: {{ current_phase|upper }}
+            </div>
+            <h2 class="text-xl font-bold text-white leading-relaxed">{{ decision.question }}</h2>
+
+            <form id="decision-form" data-session-id="{{ session.id }}" class="space-y-4 pt-2">
+                <input type="hidden" id="use_hint_input" name="use_hint" value="false">
+
+                <div class="grid grid-cols-1 gap-3">
+                    <label class="glass-panel p-4 rounded-xl border border-slate-800 hover:border-cyan-500/50 cursor-pointer transition flex items-start gap-3 group">
+                        <input type="radio" name="selected_option" value="A" required class="mt-1 accent-cyan-400">
+                        <div class="text-sm">
+                            <span class="font-bold text-cyan-400 mr-2">OPTION A:</span>
+                            <span class="text-slate-200 group-hover:text-white">{{ decision.option_a }}</span>
+                        </div>
+                    </label>
+
+                    <label class="glass-panel p-4 rounded-xl border border-slate-800 hover:border-cyan-500/50 cursor-pointer transition flex items-start gap-3 group">
+                        <input type="radio" name="selected_option" value="B" class="mt-1 accent-cyan-400">
+                        <div class="text-sm">
+                            <span class="font-bold text-cyan-400 mr-2">OPTION B:</span>
+                            <span class="text-slate-200 group-hover:text-white">{{ decision.option_b }}</span>
+                        </div>
+                    </label>
+
+                    <label class="glass-panel p-4 rounded-xl border border-slate-800 hover:border-cyan-500/50 cursor-pointer transition flex items-start gap-3 group">
+                        <input type="radio" name="selected_option" value="C" class="mt-1 accent-cyan-400">
+                        <div class="text-sm">
+                            <span class="font-bold text-cyan-400 mr-2">OPTION C:</span>
+                            <span class="text-slate-200 group-hover:text-white">{{ decision.option_c }}</span>
+                        </div>
+                    </label>
+
+                    <label class="glass-panel p-4 rounded-xl border border-slate-800 hover:border-cyan-500/50 cursor-pointer transition flex items-start gap-3 group">
+                        <input type="radio" name="selected_option" value="D" class="mt-1 accent-cyan-400">
+                        <div class="text-sm">
+                            <span class="font-bold text-cyan-400 mr-2">OPTION D:</span>
+                            <span class="text-slate-200 group-hover:text-white">{{ decision.option_d }}</span>
+                        </div>
+                    </label>
+                </div>
+
+                <div class="pt-4 border-t border-slate-800 flex justify-end">
+                    <button type="submit" class="btn-cyber-success px-8 py-3 rounded-xl text-sm font-bold uppercase tracking-wider flex items-center gap-2">
+                        <i class="fa-solid fa-paper-plane"></i> Execute NIST Decision
+                    </button>
+                </div>
+            </form>
+        </div>
+        {% else %}
+        <div class="text-center py-10 text-slate-400">
+            No decision prompt defined for phase: {{ current_phase }}.
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- TAB 2: SIEM LOG WORKBENCH -->
+    <div id="tab-logs" class="glass-panel p-6 rounded-2xl space-y-4 hidden">
+        <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                <i class="fa-solid fa-terminal text-amber-400"></i> SIEM Telemetry & Indicators of Compromise (IOC)
+            </h3>
+            <span class="text-xs text-slate-400 font-mono">{{ logs|length }} Logs Aggregated</span>
+        </div>
+
+        <div class="code-terminal p-4 rounded-xl overflow-x-auto space-y-2 text-xs font-mono max-h-[450px]">
+            {% for log in logs %}
+            <div class="p-2.5 rounded border border-slate-900 hover:border-slate-800 transition {% if log.is_ioc %}bg-rose-950/40 border-rose-900/60 text-rose-300{% else %}bg-slate-950/60 text-slate-300{% endif %}">
+                <div class="flex items-center justify-between text-[11px] mb-1 opacity-80">
+                    <span class="font-bold uppercase text-cyan-400">[{{ log.log_type }}]</span>
+                    <span>{{ log.timestamp }}</span>
+                    {% if log.is_ioc %}
+                        <span class="px-2 py-0.2 rounded bg-rose-900 text-rose-200 text-[10px] font-bold">IOC DETECTED</span>
+                    {% endif %}
+                </div>
+                <div class="select-all">{{ log.raw_message }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- TAB 3: FORENSIC ARTIFACT SUITE -->
+    <div id="tab-evidence" class="glass-panel p-6 rounded-2xl space-y-4 hidden">
+        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-microscope text-purple-400"></i> Memory Dumps, Registry Hives & File Hashes
+        </h3>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {% for ev in evidence %}
+            <div class="bg-slate-950/80 p-4 rounded-xl border border-slate-800 space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-mono text-cyan-400 font-bold uppercase">{{ ev.artifact_type }}</span>
+                    <span class="text-[10px] text-slate-500 font-mono">ID: #EV-{{ ev.id }}</span>
+                </div>
+                <h4 class="font-bold text-white text-sm">{{ ev.name }}</h4>
+                <div class="bg-slate-900 p-2.5 rounded font-mono text-xs text-emerald-400 break-all select-all">
+                    {{ ev.content }}
+                </div>
+                <div class="text-[11px] text-slate-400 font-mono space-y-0.5">
+                    <div>MD5: <span class="text-slate-300">{{ ev.hash_md5 }}</span></div>
+                    <div>SHA256: <span class="text-slate-300">{{ ev.hash_sha256 }}</span></div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- TAB 4: PCAP NETWORK WORKBENCH -->
+    <div id="tab-network" class="glass-panel p-6 rounded-2xl space-y-4 hidden">
+        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-network-wired text-emerald-400"></i> Wireshark-Style Network Packet Captures
+        </h3>
+        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-xs font-mono space-y-3">
+            <div class="text-slate-400 border-b border-slate-800 pb-2 flex justify-between">
+                <span>No. | Protocol | Source IP &rarr; Destination IP | Info</span>
+                <span class="text-emerald-400 font-bold">C2 Beacon Filter Active</span>
+            </div>
+            <div class="text-cyan-300 space-y-1">
+                <div>001 | TCP | 10.0.1.15:49812 &rarr; 185.220.101.5:443 [SYN] Seq=0 Win=64240 Len=0</div>
+                <div>002 | TCP | 185.220.101.5:443 &rarr; 10.0.1.15:49812 [SYN, ACK] Seq=0 Ack=1 Win=29200</div>
+                <div class="text-rose-400 font-bold">003 | TLSv1.2 | Encrypted C2 Traffic Session Transferred (Size: 4.8MB)</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Hint Modal -->
+<div id="hint-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="glass-panel p-6 rounded-2xl max-w-lg w-full space-y-4 border border-amber-500/50">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <h3 class="text-lg font-bold text-amber-300 flex items-center gap-2">
+                <i class="fa-solid fa-lightbulb text-yellow-400"></i> NIST Phase Tactical Hint
+            </h3>
+            <button onclick="toggleModal('hint-modal', false)" class="text-slate-400 hover:text-white">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <p id="hint-text-box" class="text-sm text-slate-200 leading-relaxed font-sans"></p>
+        <div class="text-right pt-2">
+            <button onclick="toggleModal('hint-modal', false)" class="btn-cyber-primary px-4 py-2 rounded-lg text-xs font-bold">Got it</button>
+        </div>
+    </div>
+</div>
+
+<!-- Decision Feedback Modal -->
+<div id="feedback-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="glass-panel p-6 rounded-2xl max-w-md w-full text-center space-y-4 border border-slate-700">
+        <i id="feedback-icon" class="fa-solid text-5xl"></i>
+        <h3 id="feedback-title" class="text-xl font-bold"></h3>
+        <div id="feedback-body" class="text-left"></div>
+        <button id="feedback-next-btn" class="w-full btn-cyber-primary py-3 rounded-xl text-sm font-bold uppercase tracking-wider">
+            Proceed to Next Phase &rarr;
+        </button>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/simulation.js') }}"></script>
+{% endblock %}

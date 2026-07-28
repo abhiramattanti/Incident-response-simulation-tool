@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}{% if scenario %}Edit Scenario #{{ scenario.id }}{% else %}Create Scenario{% endif %} | Admin{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto space-y-6">
+    <div class="flex items-center justify-between">
+        <h1 class="text-2xl font-extrabold text-white">
+            {% if scenario %}Edit Incident Scenario: {{ scenario.title }}{% else %}Create New Incident Scenario{% endif %}
+        </h1>
+        <a href="{{ url_for('admin.scenarios') }}" class="text-xs text-slate-400 hover:text-white">&larr; Back to Scenarios</a>
+    </div>
+
+    <div class="glass-panel p-6 rounded-2xl">
+        <form method="POST" action="{% if scenario %}{{ url_for('admin.edit_scenario', scenario_id=scenario.id) }}{% else %}{{ url_for('admin.create_scenario') }}{% endif %}" class="space-y-4">
+            <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Scenario Title</label>
+                <input type="text" name="title" value="{{ scenario.title if scenario else '' }}" required class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm text-white focus:border-cyan-400 outline-none">
+            </div>
+
+            <div class="grid grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Category</label>
+                    <input type="text" name="category" value="{{ scenario.category if scenario else 'Ransomware' }}" required class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm text-white focus:border-cyan-400 outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Severity</label>
+                    <select name="severity" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm text-white focus:border-cyan-400 outline-none">
+                        {% for sev in ['Low', 'Medium', 'High', 'Critical'] %}
+                        <option value="{{ sev }}" {% if scenario and scenario.severity == sev %}selected{% endif %}>{{ sev }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Difficulty</label>
+                    <select name="difficulty" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm text-white focus:border-cyan-400 outline-none">
+                        {% for diff in ['Beginner', 'Intermediate', 'Advanced', 'Expert'] %}
+                        <option value="{{ diff }}" {% if scenario and scenario.difficulty == diff %}selected{% endif %}>{{ diff }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Scenario Description & Context</label>
+                <textarea name="description" rows="4" required class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm text-white focus:border-cyan-400 outline-none">{{ scenario.description if scenario else '' }}</textarea>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">MITRE Tactics</label>
+                    <input type="text" name="mitre_tactics" value="{{ scenario.mitre_tactics if scenario else '' }}" placeholder="Impact, Execution" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm text-white focus:border-cyan-400 outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">MITRE Techniques</label>
+                    <input type="text" name="mitre_techniques" value="{{ scenario.mitre_techniques if scenario else '' }}" placeholder="T1486, T1059.001" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm text-white focus:border-cyan-400 outline-none">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Recommended Forensic/SOC Tools</label>
+                <input type="text" name="recommended_tools" value="{{ scenario.recommended_tools if scenario else '' }}" placeholder="Sysmon, Wireshark, Volatility" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm text-white focus:border-cyan-400 outline-none">
+            </div>
+
+            <button type="submit" class="btn-cyber-success w-full py-3 rounded-xl font-bold uppercase text-sm">
+                Save Scenario Metadata
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

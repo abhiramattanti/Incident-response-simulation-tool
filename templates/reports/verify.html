@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Verify Certificate | Cyber IR Simulator{% endblock %}
+
+{% block content %}
+<div class="min-h-[60vh] flex items-center justify-center">
+    <div class="glass-panel p-8 rounded-2xl max-w-md w-full text-center space-y-4">
+        {% if valid %}
+            <div class="w-16 h-16 bg-emerald-950 border border-emerald-400 rounded-full mx-auto flex items-center justify-center text-emerald-400 text-3xl">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-emerald-400">CERTIFICATE VERIFIED</h2>
+            <p class="text-xs text-slate-300">This official incident response certificate is authentic and registered in our database.</p>
+            <div class="bg-slate-950 p-4 rounded-xl text-xs font-mono text-left space-y-1 border border-slate-800">
+                <div>Holder: <span class="text-white font-bold">{{ certificate.user.full_name }}</span></div>
+                <div>Scenario: <span class="text-cyan-300">{{ certificate.scenario.title }}</span></div>
+                <div>Serial: <span class="text-amber-300">{{ certificate.certificate_number }}</span></div>
+                <div>Issued: <span class="text-slate-400">{{ certificate.issued_at.strftime('%Y-%m-%d') }}</span></div>
+            </div>
+        {% else %}
+            <div class="w-16 h-16 bg-rose-950 border border-rose-400 rounded-full mx-auto flex items-center justify-center text-rose-400 text-3xl">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-rose-400">INVALID CERTIFICATE</h2>
+            <p class="text-xs text-slate-400">The requested verification code was not found in our registry.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

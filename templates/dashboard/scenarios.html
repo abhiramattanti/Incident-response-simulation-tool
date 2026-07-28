@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Incident Scenarios Library | Cyber IR Simulator{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-extrabold text-white tracking-wide flex items-center gap-2">
+                <i class="fa-solid fa-crosshairs text-cyan-400"></i> CYBER INCIDENT SCENARIOS LIBRARY
+            </h1>
+            <p class="text-xs text-slate-400 mt-1">20 Pre-configured realistic enterprise threat scenarios mapped to NIST SP 800-61 & MITRE ATT&CK.</p>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="{{ url_for('user.scenarios') }}" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">All Scenarios</a>
+            <a href="{{ url_for('user.scenarios', severity='Critical') }}" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-950/80 text-rose-300 border border-rose-800">Critical Only</a>
+            <a href="{{ url_for('user.scenarios', category='Ransomware') }}" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-950/80 text-cyan-300 border border-cyan-800">Ransomware</a>
+            <a href="{{ url_for('user.scenarios', category='APT Attack') }}" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-950/80 text-amber-300 border border-amber-800">APT Campaigns</a>
+        </div>
+    </div>
+
+    <!-- Scenarios Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for scenario in scenarios %}
+        <div class="glass-panel p-5 rounded-2xl flex flex-col justify-between glass-card-hover border-t-2 border-slate-700">
+            <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="px-2.5 py-0.5 rounded text-[10px] font-bold border {{ scenario.severity|severity_badge }}">
+                        {{ scenario.severity }}
+                    </span>
+                    <span class="text-xs font-mono text-cyan-400 bg-slate-900 px-2 py-0.5 rounded border border-slate-800">
+                        {{ scenario.difficulty }}
+                    </span>
+                </div>
+
+                <div>
+                    <span class="text-[11px] font-mono text-emerald-400 uppercase tracking-wider block font-bold">{{ scenario.category }}</span>
+                    <h3 class="text-lg font-bold text-white leading-snug mt-1">{{ scenario.title }}</h3>
+                </div>
+
+                <p class="text-xs text-slate-400 line-clamp-3 leading-relaxed">
+                    {{ scenario.description }}
+                </p>
+
+                <!-- MITRE Tag -->
+                <div class="bg-slate-950/80 p-2.5 rounded-lg border border-slate-800 text-[11px] text-slate-400 space-y-1 font-mono">
+                    <div class="truncate"><span class="text-cyan-400">Tactics:</span> {{ scenario.mitre_tactics or 'N/A' }}</div>
+                    <div class="truncate"><span class="text-emerald-400">Techniques:</span> {{ scenario.mitre_techniques or 'N/A' }}</div>
+                </div>
+            </div>
+
+            <div class="pt-4 mt-4 border-t border-slate-800/80 flex items-center justify-between">
+                <span class="text-xs text-slate-400 font-mono">Max Points: <strong class="text-cyan-300 font-bold">{{ scenario.points_max }}</strong></span>
+                
+                <form action="{{ url_for('simulation.start_simulation', scenario_id=scenario.id) }}" method="POST">
+                    <button type="submit" class="btn-cyber-primary text-xs px-4 py-2 rounded-xl flex items-center gap-1.5">
+                        <i class="fa-solid fa-play text-[10px]"></i> Launch IR Simulation
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

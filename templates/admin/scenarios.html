@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Manage Scenarios | Admin Portal{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="flex items-center justify-between">
+        <h1 class="text-2xl font-extrabold text-white flex items-center gap-2">
+            <i class="fa-solid fa-folder-tree text-emerald-400"></i> SCENARIO EDITOR & MANAGEMENT
+        </h1>
+        <a href="{{ url_for('admin.create_scenario') }}" class="btn-cyber-success px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2">
+            <i class="fa-solid fa-plus"></i> Create New Scenario
+        </a>
+    </div>
+
+    <div class="glass-panel p-6 rounded-2xl overflow-x-auto">
+        <table class="w-full text-left text-sm text-slate-300">
+            <thead class="bg-slate-950 text-xs font-mono uppercase text-slate-400">
+                <tr>
+                    <th class="p-3">ID</th>
+                    <th class="p-3">Title</th>
+                    <th class="p-3">Category</th>
+                    <th class="p-3">Severity</th>
+                    <th class="p-3">Difficulty</th>
+                    <th class="p-3 text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800">
+                {% for s in scenarios %}
+                <tr>
+                    <td class="p-3 font-mono text-xs">#SCN-{{ s.id }}</td>
+                    <td class="p-3 font-bold text-white">{{ s.title }}</td>
+                    <td class="p-3 font-mono text-xs text-cyan-300">{{ s.category }}</td>
+                    <td class="p-3"><span class="px-2 py-0.5 rounded text-xs font-bold border {{ s.severity|severity_badge }}">{{ s.severity }}</span></td>
+                    <td class="p-3 font-mono text-xs text-slate-400">{{ s.difficulty }}</td>
+                    <td class="p-3 text-right space-x-2">
+                        <a href="{{ url_for('admin.edit_scenario', scenario_id=s.id) }}" class="btn-cyber-primary px-3 py-1 rounded text-xs font-bold">Edit</a>
+                        <form action="{{ url_for('admin.delete_scenario', scenario_id=s.id) }}" method="POST" class="inline" onsubmit="return confirm('Delete this scenario permanently?')">
+                            <button type="submit" class="btn-cyber-danger px-3 py-1 rounded text-xs font-bold">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

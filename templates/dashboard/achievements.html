@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Achievements & Badges | Cyber IR Simulator{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto space-y-6">
+    <div class="text-center space-y-2">
+        <h1 class="text-3xl font-extrabold text-white tracking-wider flex items-center justify-center gap-3">
+            <i class="fa-solid fa-award text-yellow-400"></i> BADGES & ACHIEVEMENTS
+        </h1>
+        <p class="text-xs text-slate-400">Earn badges by mastering NIST Incident Response phases and solving high-severity cyber attacks.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for badge in badges %}
+        {% set unlocked = badge.id in user_badge_ids %}
+        <div class="glass-panel p-6 rounded-2xl flex items-start gap-4 transition border-t-2 {% if unlocked %}border-amber-400 bg-slate-900/80{% else %}border-slate-800 opacity-60{% endif %}">
+            <div class="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl shrink-0 {% if unlocked %}bg-amber-950/80 border border-amber-400 text-amber-400 shadow-lg shadow-amber-500/20{% else %}bg-slate-950 border border-slate-800 text-slate-600{% endif %}">
+                <i class="fa-solid {{ badge.icon }}"></i>
+            </div>
+            <div class="space-y-1">
+                <div class="flex items-center justify-between gap-2">
+                    <h3 class="font-bold text-white text-base">{{ badge.name }}</h3>
+                    {% if unlocked %}
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-950 text-amber-300 border border-amber-500/50">Unlocked</span>
+                    {% else %}
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-900 text-slate-500 border border-slate-800">Locked</span>
+                    {% endif %}
+                </div>
+                <p class="text-xs text-slate-400 leading-relaxed">{{ badge.description }}</p>
+                <div class="text-[11px] font-mono text-cyan-400 pt-2">
+                    <i class="fa-solid fa-bolt text-yellow-400"></i> Requirement: {{ badge.xp_required }} XP
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

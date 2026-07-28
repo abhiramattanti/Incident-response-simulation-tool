@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% block title %}SOC Analyst Workbench | Cyber IR Simulator{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div>
+        <h1 class="text-2xl font-extrabold text-white tracking-wide flex items-center gap-2">
+            <i class="fa-solid fa-terminal text-amber-400"></i> SOC ANALYST TOOLKIT & FORENSIC SANDBOX
+        </h1>
+        <p class="text-xs text-slate-400 mt-1">Interactive investigation utilities: IP/Hash Threat Intelligence, YARA/Sigma Rule Matcher, Hash Cracker, Email Header Parser.</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        
+        <!-- Tool 1: Threat Intel IP Lookup -->
+        <div class="glass-panel p-6 rounded-2xl space-y-4">
+            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                <i class="fa-solid fa-globe text-cyan-400"></i> Threat Intel IP Reputation Lookup
+            </h3>
+            <div class="flex gap-2">
+                <input type="text" id="ip-input" placeholder="e.g. 185.220.101.5" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm text-white focus:border-cyan-400 outline-none">
+                <button onclick="lookupIp()" class="btn-cyber-primary px-4 py-3 rounded-xl text-xs font-bold">Query C2 Feed</button>
+            </div>
+            <div id="ip-res" class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-xs font-mono hidden space-y-2"></div>
+        </div>
+
+        <!-- Tool 2: Hash Cracker & Generator -->
+        <div class="glass-panel p-6 rounded-2xl space-y-4">
+            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                <i class="fa-solid fa-key text-yellow-400"></i> Hash Cracker & Hash Generator
+            </h3>
+            <div class="flex gap-2">
+                <input type="text" id="hash-input" placeholder="Enter MD5 / SHA256 hash or text string..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm text-white focus:border-yellow-400 outline-none">
+                <button onclick="crackHash()" class="btn-cyber-primary px-4 py-3 rounded-xl text-xs font-bold">Crack Hash</button>
+                <button onclick="generateHash()" class="btn-cyber-success px-4 py-3 rounded-xl text-xs font-bold">Generate</button>
+            </div>
+            <div id="hash-res" class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-xs font-mono hidden space-y-2"></div>
+        </div>
+
+        <!-- Tool 3: YARA / Sigma Rule Sandbox -->
+        <div class="glass-panel p-6 rounded-2xl space-y-4">
+            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                <i class="fa-solid fa-code text-purple-400"></i> YARA / Sigma Rule Matcher
+            </h3>
+            <div class="space-y-3">
+                <textarea id="yara-rule" rows="3" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-xs font-mono text-emerald-400 outline-none" placeholder='rule LockBit { strings: $a = "vssadmin.exe" condition: $a }'></textarea>
+                <textarea id="yara-sample" rows="3" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-xs font-mono text-slate-300 outline-none" placeholder='Process creation string: cmd.exe /c vssadmin.exe delete shadows'></textarea>
+                <button onclick="matchYara()" class="btn-cyber-primary w-full py-2.5 rounded-xl text-xs font-bold">Run YARA Engine</button>
+            </div>
+            <div id="yara-res" class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-xs font-mono hidden"></div>
+        </div>
+
+        <!-- Tool 4: Email Header Analyzer -->
+        <div class="glass-panel p-6 rounded-2xl space-y-4">
+            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                <i class="fa-solid fa-envelope-open-text text-rose-400"></i> Phishing Email Header Inspector
+            </h3>
+            <div class="space-y-3">
+                <textarea id="email-header" rows="4" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-xs font-mono text-slate-300 outline-none" placeholder="From: accounts@fake-bank.com&#10;Received: from 192.99.142.88&#10;spf=fail dkim=fail"></textarea>
+                <button onclick="analyzeEmail()" class="btn-cyber-danger w-full py-2.5 rounded-xl text-xs font-bold">Analyze Header Authentication</button>
+            </div>
+            <div id="email-res" class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-xs font-mono hidden"></div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function lookupIp() {
+    const ip = document.getElementById('ip-input').value;
+    const resEl = document.getElementById('ip-res');
+    resEl.classList.remove('hidden');
+    resEl.innerHTML = '<span class="text-cyan-400">Querying threat intelligence database...</span>';
+
+    const res = await fetch('/tools/lookup-ip', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ip})
+    });
+    const data = await res.json();
+    resEl.innerHTML = `
+        <div class="text-cyan-400 font-bold">Target IP: ${ip}</div>
+        <div>Reputation: <strong class="${data.reputation === 'MALICIOUS' ? 'text-rose-400' : 'text-emerald-400'}">${data.reputation}</strong></div>
+        <div>Threat Score: <span class="text-yellow-400">${data.score}/100</span></div>
+        <div>Geo Location: ${data.country}</div>
+        <div>Threat Actor: ${data.threat_actor}</div>
+        <div>Abuse Reports: ${data.abuse_reports}</div>
+    `;
+}
+
+async function crackHash() {
+    const hash = document.getElementById('hash-input').value;
+    const resEl = document.getElementById('hash-res');
+    resEl.classList.remove('hidden');
+    const res = await fetch('/tools/crack-hash', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({hash})
+    });
+    const data = await res.json();
+    if(data.found) {
+        resEl.innerHTML = `<span class="text-emerald-400 font-bold">[+] HASH CRACKED SUCCESS!</span><br/>Plaintext: <strong class="text-white">${data.plaintext}</strong> (Algo: ${data.algorithm})`;
+    } else {
+        resEl.innerHTML = `<span class="text-rose-400">[-] Hash not found in common dictionary attack rules.</span>`;
+    }
+}
+
+async function generateHash() {
+    const text = document.getElementById('hash-input').value;
+    const resEl = document.getElementById('hash-res');
+    resEl.classList.remove('hidden');
+    const res = await fetch('/tools/generate-hashes', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({text})
+    });
+    const data = await res.json();
+    resEl.innerHTML = `
+        <div>MD5: <span class="text-cyan-300">${data.md5}</span></div>
+        <div>SHA1: <span class="text-cyan-300">${data.sha1}</span></div>
+        <div>SHA256: <span class="text-cyan-300">${data.sha256}</span></div>
+    `;
+}
+
+async function matchYara() {
+    const rule = document.getElementById('yara-rule').value;
+    const sample = document.getElementById('yara-sample').value;
+    const resEl = document.getElementById('yara-res');
+    resEl.classList.remove('hidden');
+    const res = await fetch('/tools/match-yara', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({rule, sample})
+    });
+    const data = await res.json();
+    resEl.innerHTML = data.matched ? 
+        `<span class="text-emerald-400 font-bold">[+] YARA RULE MATCH DETECTED!</span> (Matches: ${data.match_count}, Confidence: ${data.confidence})` :
+        `<span class="text-rose-400">[-] No YARA string match found in sample.</span>`;
+}
+
+async function analyzeEmail() {
+    const header = document.getElementById('email-header').value;
+    const resEl = document.getElementById('email-res');
+    resEl.classList.remove('hidden');
+    const res = await fetch('/tools/analyze-email', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({header})
+    });
+    const data = await res.json();
+    resEl.innerHTML = `
+        <div>From: ${data.sender}</div>
+        <div>Subject: ${data.subject}</div>
+        <div>Originating IP: ${data.originating_ip}</div>
+        <div>SPF Result: <span class="${data.spf_result === 'FAIL' ? 'text-rose-400' : 'text-emerald-400'} font-bold">${data.spf_result}</span></div>
+        <div>DKIM Result: <span class="${data.dkim_result === 'FAIL' ? 'text-rose-400' : 'text-emerald-400'} font-bold">${data.dkim_result}</span></div>
+        <div class="mt-2 font-bold ${data.is_suspicious ? 'text-rose-400' : 'text-emerald-400'}">${data.recommendation}</div>
+    `;
+}
+</script>
+{% endblock %}

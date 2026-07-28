@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Certificate of Completion | {{ scenario.title }}{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+    <div class="text-right">
+        <button onclick="window.print()" class="btn-cyber-primary px-4 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-2">
+            <i class="fa-solid fa-print"></i> Print / Save PDF
+        </button>
+    </div>
+
+    <!-- Verified Cyberpunk Certificate Canvas -->
+    <div class="glass-panel-neon p-10 rounded-3xl text-center space-y-6 border-4 border-cyan-400 relative overflow-hidden bg-slate-950/90">
+        
+        <!-- Watermark Icon -->
+        <div class="absolute inset-0 flex items-center justify-center opacity-5 pointer-events-none">
+            <i class="fa-solid fa-shield-halved text-[300px] text-cyan-400"></i>
+        </div>
+
+        <div class="space-y-2">
+            <div class="inline-flex items-center gap-2 text-cyan-400 font-mono text-xs tracking-widest uppercase">
+                <i class="fa-solid fa-certificate text-yellow-400"></i> VERIFIED INCIDENT RESPONSE CERTIFICATE
+            </div>
+            <h1 class="text-4xl font-extrabold text-white tracking-wide font-serif">CERTIFICATE OF INCIDENT HANDLING</h1>
+            <p class="text-xs text-slate-400 uppercase tracking-widest font-mono">THIS CERTIFIES THAT</p>
+        </div>
+
+        <div class="py-4">
+            <h2 class="text-3xl font-extrabold text-cyan-300 font-sans tracking-wide underline decoration-cyan-500 decoration-2 underline-offset-8">
+                {{ user.full_name }}
+            </h2>
+            <p class="text-xs text-slate-400 font-mono mt-2">@{{ user.username }} | {{ user.role.name }}</p>
+        </div>
+
+        <p class="text-sm text-slate-300 max-w-2xl mx-auto leading-relaxed">
+            has successfully completed all 7 phases of the NIST SP 800-61 Incident Response Lifecycle, demonstrating mastery in containment, digital forensics, log analysis, and threat eradication for:
+        </p>
+
+        <div class="bg-slate-900/90 py-3 px-6 rounded-xl border border-slate-800 max-w-xl mx-auto">
+            <h3 class="text-xl font-extrabold text-emerald-400">{{ scenario.title }}</h3>
+            <span class="text-xs text-slate-400 font-mono">Category: {{ scenario.category }} | Severity: {{ scenario.severity }}</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-8 pt-8 max-w-lg mx-auto text-xs font-mono text-slate-400 border-t border-slate-800">
+            <div>
+                <span class="block text-slate-500">CERTIFICATE SERIAL NO.</span>
+                <span class="text-cyan-400 font-bold">{{ certificate.certificate_number }}</span>
+            </div>
+            <div>
+                <span class="block text-slate-500">DATE ISSUED</span>
+                <span class="text-emerald-400 font-bold">{{ certificate.issued_at.strftime('%Y-%m-%d') }}</span>
+            </div>
+        </div>
+
+        <div class="text-[11px] font-mono text-slate-500 pt-4">
+            Verification Code: <a href="{{ url_for('reports.verify_certificate', verification_code=certificate.verification_code) }}" class="text-cyan-400 underline" target="_blank">{{ certificate.verification_code }}</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

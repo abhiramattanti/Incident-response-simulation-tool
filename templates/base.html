@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Cyber Incident Response Simulator{% endblock %}</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        cyber: {
+                            dark: '#0a0d14',
+                            card: '#0f172a',
+                            cyan: '#00e5ff',
+                            green: '#00ff9d',
+                            pink: '#ff0055',
+                            purple: '#9d00ff'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome 6 CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Chart.js & ApexCharts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <!-- Custom Cyberpunk CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/cyberpunk.css') }}">
+    {% block head %}{% endblock %}
+</head>
+<body class="bg-cyber-dark text-slate-100 min-h-screen flex flex-col font-sans selection:bg-cyan-500 selection:text-black">
+
+    <!-- Top Navigation Header -->
+    <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-xl">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            
+            <!-- Brand Logo -->
+            <a href="{{ url_for('user.dashboard') }}" class="flex items-center gap-3 group">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-emerald-400 p-[1px] shadow-lg shadow-cyan-500/20 group-hover:shadow-cyan-500/40 transition">
+                    <div class="w-full h-full bg-slate-950 rounded-[11px] flex items-center justify-center">
+                        <i class="fa-solid fa-shield-halved text-cyan-400 text-lg group-hover:rotate-12 transition"></i>
+                    </div>
+                </div>
+                <div>
+                    <span class="font-extrabold text-lg tracking-wider text-white">CYBER<span class="text-cyan-400">IR</span>.SIM</span>
+                    <span class="block text-[10px] font-mono tracking-widest text-emerald-400 uppercase">NIST SP 800-61 Engine</span>
+                </div>
+            </a>
+
+            <!-- Navigation Links -->
+            <nav class="hidden md:flex items-center gap-6">
+                {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('user.dashboard') }}" class="text-sm font-semibold text-slate-300 hover:text-cyan-400 transition flex items-center gap-2">
+                        <i class="fa-solid fa-gauge text-cyan-400"></i> Dashboard
+                    </a>
+                    <a href="{{ url_for('user.scenarios') }}" class="text-sm font-semibold text-slate-300 hover:text-cyan-400 transition flex items-center gap-2">
+                        <i class="fa-solid fa-crosshairs text-emerald-400"></i> Scenarios
+                    </a>
+                    <a href="{{ url_for('tools.soc_tools') }}" class="text-sm font-semibold text-slate-300 hover:text-cyan-400 transition flex items-center gap-2">
+                        <i class="fa-solid fa-terminal text-amber-400"></i> SOC Workbench
+                    </a>
+                    <a href="{{ url_for('user.leaderboard') }}" class="text-sm font-semibold text-slate-300 hover:text-cyan-400 transition flex items-center gap-2">
+                        <i class="fa-solid fa-trophy text-yellow-400"></i> Leaderboard
+                    </a>
+                    {% if current_user.has_role('Admin') %}
+                        <a href="{{ url_for('admin.dashboard') }}" class="text-sm font-semibold text-rose-400 hover:text-rose-300 transition flex items-center gap-2 bg-rose-950/40 px-3 py-1.5 border border-rose-500/40 rounded-lg">
+                            <i class="fa-solid fa-user-gear"></i> Admin Portal
+                        </a>
+                    {% endif %}
+                {% endif %}
+            </nav>
+
+            <!-- User Widget / Auth Actions -->
+            <div class="flex items-center gap-4">
+                {% if current_user.is_authenticated %}
+                    <!-- User Rank Pill -->
+                    <div class="hidden sm:flex items-center gap-2 px-3 py-1 rounded-full border text-xs font-semibold {{ current_user.rank|rank_badge }}">
+                        <i class="fa-solid fa-award"></i>
+                        <span>{{ current_user.rank }}</span>
+                        <span class="text-cyan-300 font-mono">({{ current_user.xp }} XP)</span>
+                    </div>
+
+                    <!-- Profile Dropdown -->
+                    <div class="flex items-center gap-3">
+                        <a href="{{ url_for('auth.profile') }}" class="flex items-center gap-2 text-sm font-medium text-slate-200 hover:text-white transition">
+                            <div class="w-8 h-8 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-cyan-400 font-bold">
+                                {{ current_user.username[0]|upper }}
+                            </div>
+                            <span class="hidden lg:inline">{{ current_user.username }}</span>
+                        </a>
+                        <a href="{{ url_for('auth.logout') }}" class="text-slate-400 hover:text-rose-400 transition p-2" title="Logout">
+                            <i class="fa-solid fa-right-from-bracket text-lg"></i>
+                        </a>
+                    </div>
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}" class="text-sm font-semibold text-slate-300 hover:text-white px-4 py-2">Log In</a>
+                    <a href="{{ url_for('auth.register') }}" class="btn-cyber-primary text-xs px-4 py-2 rounded-lg">Register Account</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <!-- Global Toast Container -->
+    <div id="toast-container" class="fixed top-20 right-5 z-50 flex flex-col gap-3 max-w-sm w-full">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <script>
+                        document.addEventListener('DOMContentLoaded', () => {
+                            showToast("{{ message }}", "{{ category }}");
+                        });
+                    </script>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Main Body Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800/80 bg-slate-950/60 py-6 text-center text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div>
+                <span class="text-slate-400 font-semibold">Cybersecurity Incident Response Simulation Platform</span> &copy; 2026
+            </div>
+            <div class="flex items-center gap-4 font-mono text-[11px]">
+                <span class="text-emerald-400"><i class="fa-solid fa-shield-virus"></i> NIST SP 800-61 Rev 2</span>
+                <span class="text-cyan-400"><i class="fa-solid fa-diagram-project"></i> MITRE ATT&CK Matrix</span>
+                <span class="text-amber-400"><i class="fa-solid fa-bug"></i> Cyber Kill Chain</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Global Scripts -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

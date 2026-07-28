@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | Cyber IR Simulator{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <!-- Welcome Header Banner -->
+    <div class="glass-panel-neon p-6 rounded-2xl relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="space-y-2 text-center md:text-left z-10">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-950/80 border border-cyan-500/50 text-cyan-400 text-xs font-mono">
+                <i class="fa-solid fa-terminal"></i> NIST Incident Response Operations Console
+            </div>
+            <h1 class="text-3xl font-extrabold text-white">Welcome back, <span class="text-cyan-400">{{ current_user.full_name }}</span></h1>
+            <p class="text-sm text-slate-300 max-w-xl">
+                Ready to handle threats? Practice full incident lifecycles across 20 realistic enterprise attack scenarios.
+            </p>
+        </div>
+
+        <!-- Rank Stats Pill -->
+        <div class="flex items-center gap-4 bg-slate-950/80 p-4 rounded-xl border border-slate-800 z-10">
+            <div class="text-center">
+                <span class="block text-2xl font-extrabold text-cyan-400 font-mono">{{ current_user.xp }}</span>
+                <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Total XP</span>
+            </div>
+            <div class="h-8 w-[1px] bg-slate-800"></div>
+            <div class="text-center">
+                <span class="block text-2xl font-extrabold text-emerald-400 font-mono">{{ completed_sessions|length }}</span>
+                <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Solved Cases</span>
+            </div>
+            <div class="h-8 w-[1px] bg-slate-800"></div>
+            <div class="text-center">
+                <span class="block text-xs font-bold px-2.5 py-1 rounded border {{ current_user.rank|rank_badge }}">
+                    {{ current_user.rank }}
+                </span>
+                <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Rank Tier</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Ongoing Simulations Section -->
+    {% if active_sessions %}
+    <div class="space-y-4">
+        <h2 class="text-xl font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-spinner text-cyan-400 animate-spin"></i> Active Investigations in Progress
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {% for s in active_sessions %}
+            <div class="glass-panel p-5 rounded-xl border-l-4 border-cyan-400 hover:border-cyan-300 transition space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                    <div>
+                        <span class="px-2.5 py-0.5 rounded text-[10px] font-bold border {{ s.scenario.severity|severity_badge }}">
+                            {{ s.scenario.severity }}
+                        </span>
+                        <h3 class="text-lg font-bold text-white mt-1">{{ s.scenario.title }}</h3>
+                        <p class="text-xs text-slate-400 line-clamp-1">{{ s.scenario.category }}</p>
+                    </div>
+                    <span class="font-mono text-cyan-400 text-sm font-bold">{{ s.score }} pts</span>
+                </div>
+                
+                <div class="flex items-center justify-between text-xs text-slate-400 pt-2 border-t border-slate-800">
+                    <span>Current Phase: <strong class="text-emerald-400 font-mono">{{ s.current_phase }}</strong></span>
+                    <a href="{{ url_for('simulation.phase_view', session_id=s.id) }}" class="btn-cyber-primary text-xs px-3 py-1.5 rounded-lg flex items-center gap-1.5">
+                        <i class="fa-solid fa-play text-[10px]"></i> Resume Phase
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- AI Recommended Scenarios & Quick Launch -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 space-y-4">
+            <div class="flex items-center justify-between">
+                <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i> AI Recommended Incident Scenarios
+                </h2>
+                <a href="{{ url_for('user.scenarios') }}" class="text-xs text-cyan-400 font-semibold hover:underline">View All 20 Scenarios &rarr;</a>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {% for title in recommendations %}
+                <div class="glass-panel p-5 rounded-xl space-y-3 glass-card-hover">
+                    <div class="flex items-center justify-between">
+                        <span class="px-2 py-0.5 rounded text-[10px] font-mono bg-cyan-950/80 text-cyan-400 border border-cyan-800">Recommended</span>
+                        <i class="fa-solid fa-bug text-slate-500"></i>
+                    </div>
+                    <h3 class="font-bold text-white text-base">{{ title }}</h3>
+                    <p class="text-xs text-slate-400">Targeted NIST simulation to build incident handling skills in this domain.</p>
+                    <a href="{{ url_for('user.scenarios') }}" class="inline-flex items-center gap-1 text-xs text-cyan-400 font-semibold hover:underline pt-2">
+                        Start Incident &rarr;
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Badges & Recent Achievements Widget -->
+        <div class="glass-panel p-5 rounded-2xl space-y-4">
+            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                <i class="fa-solid fa-award text-yellow-400"></i> Earned Badges
+            </h3>
+            
+            {% if user_badges %}
+                <div class="grid grid-cols-2 gap-3">
+                    {% for ub in user_badges %}
+                    <div class="bg-slate-950/80 p-3 rounded-xl border border-slate-800 text-center space-y-1">
+                        <i class="fa-solid {{ ub.badge.icon }} text-2xl text-amber-400"></i>
+                        <span class="block text-xs font-bold text-white">{{ ub.badge.name }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-6 text-slate-500 text-xs">
+                    <i class="fa-solid fa-shield-cat text-3xl mb-2 block"></i>
+                    No badges earned yet. Complete your first scenario to unlock!
+                </div>
+            {% endif %}
+
+            <a href="{{ url_for('user.achievements') }}" class="block text-center text-xs text-cyan-400 font-semibold hover:underline pt-2 border-t border-slate-800">
+                View All Achievements
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

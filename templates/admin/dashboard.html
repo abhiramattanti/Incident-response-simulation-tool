@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Admin Portal | Cyber IR Simulator{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-2xl font-extrabold text-white flex items-center gap-2">
+                <i class="fa-solid fa-user-gear text-rose-400"></i> SYSTEM ADMIN CONTROL CENTER
+            </h1>
+            <p class="text-xs text-slate-400 mt-1">Manage users, simulation scenarios, analytics, and audit logs.</p>
+        </div>
+        <div class="flex items-center gap-2">
+            <a href="{{ url_for('admin.scenarios') }}" class="btn-cyber-primary px-4 py-2 rounded-xl text-xs font-bold">Manage Scenarios</a>
+            <a href="{{ url_for('admin.users') }}" class="btn-cyber-success px-4 py-2 rounded-xl text-xs font-bold">Manage Users</a>
+        </div>
+    </div>
+
+    <!-- Admin Metric Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="glass-panel p-5 rounded-xl border-l-4 border-cyan-400 space-y-1">
+            <span class="text-xs text-slate-400 font-mono">Total Users</span>
+            <div class="text-3xl font-extrabold text-white font-mono">{{ total_users }}</div>
+        </div>
+        <div class="glass-panel p-5 rounded-xl border-l-4 border-emerald-400 space-y-1">
+            <span class="text-xs text-slate-400 font-mono">Active Scenarios</span>
+            <div class="text-3xl font-extrabold text-white font-mono">{{ total_scenarios }}</div>
+        </div>
+        <div class="glass-panel p-5 rounded-xl border-l-4 border-yellow-400 space-y-1">
+            <span class="text-xs text-slate-400 font-mono">Total Simulations</span>
+            <div class="text-3xl font-extrabold text-white font-mono">{{ total_simulations }}</div>
+        </div>
+        <div class="glass-panel p-5 rounded-xl border-l-4 border-rose-400 space-y-1">
+            <span class="text-xs text-slate-400 font-mono">Completed Cases</span>
+            <div class="text-3xl font-extrabold text-white font-mono">{{ completed_simulations }}</div>
+        </div>
+    </div>
+
+    <!-- Recent Sessions Table -->
+    <div class="glass-panel p-6 rounded-2xl space-y-4">
+        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-clock-rotate-left text-cyan-400"></i> Recent Simulation Activity
+        </h3>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs text-slate-300">
+                <thead class="bg-slate-950 text-slate-400 font-mono uppercase">
+                    <tr>
+                        <th class="p-3">Session ID</th>
+                        <th class="p-3">User</th>
+                        <th class="p-3">Scenario</th>
+                        <th class="p-3">Current Phase</th>
+                        <th class="p-3">Score</th>
+                        <th class="p-3">Status</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800">
+                    {% for s in recent_sessions %}
+                    <tr>
+                        <td class="p-3 font-mono">#SIM-{{ s.id }}</td>
+                        <td class="p-3 font-semibold text-white">{{ s.user.full_name }}</td>
+                        <td class="p-3 text-cyan-300">{{ s.scenario.title }}</td>
+                        <td class="p-3 font-mono text-emerald-400">{{ s.current_phase }}</td>
+                        <td class="p-3 font-mono font-bold text-yellow-400">{{ s.score }} pts</td>
+                        <td class="p-3">
+                            {% if s.is_completed %}
+                                <span class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-500 font-bold">COMPLETED</span>
+                            {% else %}
+                                <span class="px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-500 font-bold">IN PROGRESS</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Incident Response Report | Session #{{ session.id }}{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+    <!-- Header Banner -->
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-2xl font-extrabold text-white">INCIDENT RESPONSE EVALUATION REPORT</h1>
+            <p class="text-xs text-slate-400 font-mono">NIST SP 800-61 Rev 2 Standard | Document Ref: #IR-REP-{{ session.id }}</p>
+        </div>
+        <a href="{{ url_for('reports.download_pdf', session_id=session.id) }}" class="btn-cyber-success px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2">
+            <i class="fa-solid fa-file-pdf"></i> Export Official PDF Report
+        </a>
+    </div>
+
+    <!-- Printable Report Container -->
+    <div class="glass-panel p-8 rounded-2xl space-y-6 text-slate-200 text-sm">
+        
+        <!-- Metadata Header Table -->
+        <div class="border border-slate-800 rounded-xl overflow-hidden bg-slate-950/80">
+            <table class="w-full text-xs font-mono">
+                <tbody class="divide-y divide-slate-800">
+                    <tr>
+                        <td class="p-3 bg-slate-900 font-bold text-slate-400 w-1/3">INCIDENT TITLE</td>
+                        <td class="p-3 text-white font-bold">{{ scenario.title }}</td>
+                    </tr>
+                    <tr>
+                        <td class="p-3 bg-slate-900 font-bold text-slate-400">CATEGORY / SEVERITY</td>
+                        <td class="p-3"><span class="px-2 py-0.5 rounded {{ scenario.severity|severity_badge }}">{{ scenario.category }} ({{ scenario.severity }})</span></td>
+                    </tr>
+                    <tr>
+                        <td class="p-3 bg-slate-900 font-bold text-slate-400">LEAD INVESTIGATOR</td>
+                        <td class="p-3 text-cyan-300 font-bold">{{ user.full_name }} ({{ user.email }})</td>
+                    </tr>
+                    <tr>
+                        <td class="p-3 bg-slate-900 font-bold text-slate-400">PERFORMANCE SCORE</td>
+                        <td class="p-3 text-emerald-400 font-bold font-mono">{{ session.score }} / {{ scenario.points_max }} points</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Section 1: Executive Summary -->
+        <div class="space-y-2">
+            <h3 class="text-base font-bold text-cyan-400 border-b border-slate-800 pb-1">1. EXECUTIVE SUMMARY</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">
+                This document serves as the formal post-incident evaluation for <strong>{{ scenario.title }}</strong>. 
+                The incident was evaluated following the standard NIST SP 800-61 Incident Response Lifecycle comprising Preparation, Detection, Analysis, Containment, Eradication, Recovery, and Lessons Learned.
+            </p>
+        </div>
+
+        <!-- Section 2: MITRE ATT&CK Mapping -->
+        <div class="space-y-2">
+            <h3 class="text-base font-bold text-cyan-400 border-b border-slate-800 pb-1">2. MITRE ATT&CK MAPPING & CONTROLS</h3>
+            <div class="grid grid-cols-3 gap-4 text-xs font-mono bg-slate-950 p-4 rounded-xl border border-slate-800">
+                <div>
+                    <span class="text-slate-400 block font-bold">TACTICS</span>
+                    <span class="text-cyan-300">{{ scenario.mitre_tactics or 'N/A' }}</span>
+                </div>
+                <div>
+                    <span class="text-slate-400 block font-bold">TECHNIQUES</span>
+                    <span class="text-emerald-300">{{ scenario.mitre_techniques or 'N/A' }}</span>
+                </div>
+                <div>
+                    <span class="text-slate-400 block font-bold">RECOMMENDED TOOLS</span>
+                    <span class="text-yellow-300">{{ scenario.recommended_tools or 'N/A' }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 3: Indicators of Compromise -->
+        <div class="space-y-2">
+            <h3 class="text-base font-bold text-cyan-400 border-b border-slate-800 pb-1">3. IDENTIFIED INDICATORS OF COMPROMISE (IOCs)</h3>
+            <div class="code-terminal p-3 rounded-xl text-xs space-y-1">
+                {% for ioc in iocs %}
+                <div class="text-rose-400 font-mono">[IOC FLAG] {{ ioc.timestamp }} | {{ ioc.log_type }} &rarr; {{ ioc.raw_message }}</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Section 4: Recommendations & Root Cause -->
+        <div class="space-y-2">
+            <h3 class="text-base font-bold text-cyan-400 border-b border-slate-800 pb-1">4. ROOT CAUSE ANALYSIS & RECOMMENDATIONS</h3>
+            <ul class="list-disc list-inside text-xs text-slate-300 space-y-1">
+                <li>Deploy centralized Endpoint Detection and Response (EDR) agents to detect process injection and shadow copy deletion.</li>
+                <li>Enforce rigid Multi-Factor Authentication (MFA) and Zero-Trust principle of least privilege.</li>
+                <li>Configure immutable offline backups to protect against destructive volume encryption attacks.</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
